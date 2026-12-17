@@ -1,0 +1,19 @@
+services:
+  api:                      # default: SQLite in a volume
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["api-data:/code/data"]
+  # Optional PostgreSQL: run with  docker compose --profile pg up
+  api-pg:
+    profiles: ["pg"]
+    build: .
+    ports: ["8001:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@db:5432/tasks
+    depends_on: [db]
+  db:
+    profiles: ["pg"]
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: tasks}
+volumes:
+  api-data:
